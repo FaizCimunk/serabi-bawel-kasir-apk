@@ -207,7 +207,9 @@ export default function App() {
       p += 'Status: KONEKSI NATIVE APK BERHASIL!\n';
       p += '--------------------------------\n';
       p += ESC + 'a\x01'; // Center
-      p += 'ivokgrup Digital POS System\n';
+      p += 'Digitalisasi Operasional\nMulti-Cabang, POS & Keuangan\nTerintegrasi.\n';
+      p += 'Dipercaya oleh 1.000+\nPengusaha Berkembang.\n';
+      p += 'Solusi Bisnis Cerdas bersama\nivokgrup.com\n';
       p += '\n\n\n'; // Feed 3 baris melewati gerigi sobekan manual (Tanpa perintah cut agar tidak bergulir terus)
 
       await device.write(p, 'ascii');
