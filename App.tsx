@@ -25,13 +25,14 @@ import {
   Settings, 
   X, 
   ChevronRight, 
-  Zap 
+  Zap,
+  LogOut
 } from 'lucide-react-native';
 
 const WebView: any = RawWebView;
 
-// URL Layar Kasir POS Resmi di Cloudflare Pages
-const POS_URL = 'https://pak-agan-pos.pages.dev/pos';
+// URL Layar Kasir POS & Portal Login Resmi di Cloudflare Pages
+const POS_URL = 'https://pak-agan-pos.pages.dev';
 
 export default function App() {
   const webViewRef = useRef<any>(null);
@@ -193,12 +194,11 @@ export default function App() {
 
     try {
       const ESC = '\x1B';
-      const GS = '\x1D';
 
       let p = ESC + '@'; // Reset
       p += ESC + 'a\x01'; // Center
       p += ESC + 'E\x01'; // Bold
-      p += 'SERABI BAWEL & WEDANG GEPREK\n';
+      p += 'SERABI BAWEL\n& WEDANG GEPREK\n';
       p += ESC + 'E\x00'; // Normal
       p += 'Test Cetak Printer Thermal 58mm\n';
       p += '--------------------------------\n';
@@ -208,8 +208,7 @@ export default function App() {
       p += '--------------------------------\n';
       p += ESC + 'a\x01'; // Center
       p += 'ivokgrup Digital POS System\n';
-      p += '\n\n\n\n'; // Feed
-      p += GS + 'V\x41\x03'; // Cut
+      p += '\n\n\n'; // Feed 3 baris melewati gerigi sobekan manual (Tanpa perintah cut agar tidak bergulir terus)
 
       await device.write(p, 'ascii');
       Alert.alert('Sukses', 'Perintah cetak terkirim ke printer!');
@@ -255,15 +254,13 @@ export default function App() {
 
         // Kirim string cetak ESC/POS langsung ke printer Bluetooth
         const ESC = '\x1B';
-        const GS = '\x1D';
 
         let payload = '';
         if (data.openDrawer) {
           payload += ESC + 'p\x00\x19\xFA'; // Sinyal buka laci kasir RJ11
         }
         payload += (data.text || '');
-        payload += '\n\n\n\n';
-        payload += GS + 'V\x41\x03'; // Cut
+        payload += '\n\n\n'; // Feed 3 baris agar kertas keluar pas di gerigi (Tanpa auto-cut GS V)
 
         await device.write(payload, 'ascii');
       } else if (data.type === 'BT_GET_PAIRED_DEVICES') {
@@ -309,6 +306,33 @@ export default function App() {
             >
               {printerConnected ? printerName : 'Sambungkan Printer'}
             </Text>
+          </TouchableOpacity>
+
+          {/* Tombol Portal Login / Ganti Akun */}
+          <TouchableOpacity
+            style={styles.reloadButton}
+            onPress={() => {
+              Alert.alert(
+                'Menu Login / Ganti Cabang',
+                'Kembali ke halaman utama login kasir?',
+                [
+                  { text: 'Batal', style: 'cancel' },
+                  {
+                    text: 'Ke Menu Login',
+                    onPress: () => {
+                      webViewRef.current?.injectJavaScript(`
+                        sessionStorage.clear();
+                        window.location.href = '/';
+                        true;
+                      `);
+                    },
+                  },
+                ]
+              );
+            }}
+            title="Menu Login / Ganti Akun"
+          >
+            <LogOut size={14} color="#FFFFFF" />
           </TouchableOpacity>
 
           {/* Tombol Reload Web POS */}
