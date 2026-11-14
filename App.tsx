@@ -36,8 +36,9 @@ const WebView: any = RawWebView;
 const POS_URL = 'https://pak-agan-pos.pages.dev';
 
 export default function App() {
-  const { width: screenWidth } = useWindowDimensions();
-  const isCompactScreen = screenWidth < 460;
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const isLandscapeCompact = screenWidth > screenHeight && screenHeight < 520;
+  const isCompactScreen = screenWidth < 460 || isLandscapeCompact;
   const webViewRef = useRef<any>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [webViewLoading, setWebViewLoading] = useState(true);
@@ -280,10 +281,12 @@ export default function App() {
     <SafeAreaView style={styles.container}>
       <StatusBar backgroundColor="#064E3B" barStyle="light-content" />
 
-      {/* HEADER BAR TAKTIL KHUSUS KASIR TABLET */}
-      <View style={styles.topBar}>
+      {/* HEADER BAR TAKTIL KHUSUS KASIR TABLET (Ultra-Slim di Mode Miring HP) */}
+      <View style={[styles.topBar, isLandscapeCompact && { height: 32, paddingHorizontal: 8 }]}>
         <View style={styles.brandRow}>
-          <Text style={styles.brandText} numberOfLines={1}>🥞 SERABI BAWEL</Text>
+          <Text style={[styles.brandText, isLandscapeCompact && { fontSize: 11 }]} numberOfLines={1}>
+            🥞 SERABI BAWEL
+          </Text>
           {!isCompactScreen && (
             <View style={styles.pillBadge}>
               <Text style={styles.pillText}>APK KASIR RESMI</Text>
@@ -297,19 +300,21 @@ export default function App() {
             style={[
               styles.printerStatusButton,
               printerConnected ? styles.printerConnectedBg : styles.printerDisconnectedBg,
-              isCompactScreen && { maxWidth: 110, paddingHorizontal: 7 },
+              isLandscapeCompact
+                ? { maxWidth: 95, paddingHorizontal: 6, paddingVertical: 2 }
+                : (isCompactScreen && { maxWidth: 110, paddingHorizontal: 7 }),
             ]}
             onPress={() => {
               loadPairedDevices();
               setIsModalOpen(true);
             }}
           >
-            <Printer size={14} color={printerConnected ? '#064E3B' : '#DC2626'} />
+            <Printer size={isLandscapeCompact ? 12 : 14} color={printerConnected ? '#064E3B' : '#DC2626'} />
             <Text
               style={[
                 styles.printerStatusText,
                 { color: printerConnected ? '#064E3B' : '#DC2626' },
-                isCompactScreen && { fontSize: 10 },
+                isLandscapeCompact ? { fontSize: 9 } : (isCompactScreen && { fontSize: 10 }),
               ]}
               numberOfLines={1}
             >
@@ -319,7 +324,7 @@ export default function App() {
 
           {/* Tombol Portal Login / Ganti Akun */}
           <TouchableOpacity
-            style={styles.reloadButton}
+            style={[styles.reloadButton, isLandscapeCompact && { width: 24, height: 24, borderRadius: 12 }]}
             onPress={() => {
               Alert.alert(
                 'Menu Login / Ganti Cabang',
@@ -341,16 +346,16 @@ export default function App() {
             }}
             title="Menu Login / Ganti Akun"
           >
-            <LogOut size={14} color="#FFFFFF" />
+            <LogOut size={isLandscapeCompact ? 12 : 14} color="#FFFFFF" />
           </TouchableOpacity>
 
           {/* Tombol Reload Web POS (SELALU TERLIHAT DI MODE TEGAK & MIRING) */}
           <TouchableOpacity
-            style={styles.reloadButton}
+            style={[styles.reloadButton, isLandscapeCompact && { width: 24, height: 24, borderRadius: 12 }]}
             onPress={() => webViewRef.current?.reload()}
             title="Muat Ulang Layar POS"
           >
-            <RefreshCw size={14} color="#FFFFFF" />
+            <RefreshCw size={isLandscapeCompact ? 12 : 14} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
       </View>
