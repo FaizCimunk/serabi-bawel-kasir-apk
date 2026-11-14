@@ -13,6 +13,7 @@ import {
   Platform,
   PermissionsAndroid,
   Alert,
+  useWindowDimensions,
 } from 'react-native';
 import { WebView as RawWebView } from 'react-native-webview';
 import * as SecureStore from 'expo-secure-store';
@@ -35,6 +36,8 @@ const WebView: any = RawWebView;
 const POS_URL = 'https://pak-agan-pos.pages.dev';
 
 export default function App() {
+  const { width: screenWidth } = useWindowDimensions();
+  const isCompactScreen = screenWidth < 460;
   const webViewRef = useRef<any>(null);
   const [canGoBack, setCanGoBack] = useState(false);
   const [webViewLoading, setWebViewLoading] = useState(true);
@@ -280,33 +283,37 @@ export default function App() {
       {/* HEADER BAR TAKTIL KHUSUS KASIR TABLET */}
       <View style={styles.topBar}>
         <View style={styles.brandRow}>
-          <Text style={styles.brandText}>🥞 SERABI BAWEL</Text>
-          <View style={styles.pillBadge}>
-            <Text style={styles.pillText}>APK KASIR RESMI</Text>
-          </View>
+          <Text style={styles.brandText} numberOfLines={1}>🥞 SERABI BAWEL</Text>
+          {!isCompactScreen && (
+            <View style={styles.pillBadge}>
+              <Text style={styles.pillText}>APK KASIR RESMI</Text>
+            </View>
+          )}
         </View>
 
-        {/* STATUS PRINTER BLUETOOTH */}
+        {/* STATUS PRINTER BLUETOOTH & KONTROL SISTEM (SELALU TERLIHAT) */}
         <View style={styles.actionsRow}>
           <TouchableOpacity
             style={[
               styles.printerStatusButton,
               printerConnected ? styles.printerConnectedBg : styles.printerDisconnectedBg,
+              isCompactScreen && { maxWidth: 110, paddingHorizontal: 7 },
             ]}
             onPress={() => {
               loadPairedDevices();
               setIsModalOpen(true);
             }}
           >
-            <Printer size={15} color={printerConnected ? '#064E3B' : '#DC2626'} />
+            <Printer size={14} color={printerConnected ? '#064E3B' : '#DC2626'} />
             <Text
               style={[
                 styles.printerStatusText,
                 { color: printerConnected ? '#064E3B' : '#DC2626' },
+                isCompactScreen && { fontSize: 10 },
               ]}
               numberOfLines={1}
             >
-              {printerConnected ? printerName : 'Sambungkan Printer'}
+              {printerConnected ? printerName : (isCompactScreen ? 'Printer' : 'Sambungkan Printer')}
             </Text>
           </TouchableOpacity>
 
@@ -337,10 +344,11 @@ export default function App() {
             <LogOut size={14} color="#FFFFFF" />
           </TouchableOpacity>
 
-          {/* Tombol Reload Web POS */}
+          {/* Tombol Reload Web POS (SELALU TERLIHAT DI MODE TEGAK & MIRING) */}
           <TouchableOpacity
             style={styles.reloadButton}
             onPress={() => webViewRef.current?.reload()}
+            title="Muat Ulang Layar POS"
           >
             <RefreshCw size={14} color="#FFFFFF" />
           </TouchableOpacity>
@@ -481,13 +489,16 @@ const styles = StyleSheet.create({
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    flexShrink: 1,
+    minWidth: 0,
   },
   brandText: {
     color: '#F8FAFC',
     fontWeight: '900',
     fontSize: 13,
     letterSpacing: 0.5,
+    flexShrink: 1,
   },
   pillBadge: {
     backgroundColor: 'rgba(245, 158, 11, 0.2)',
@@ -496,6 +507,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: 'rgba(245, 158, 11, 0.4)',
+    flexShrink: 0,
   },
   pillText: {
     color: '#FCD34D',
@@ -505,13 +517,14 @@ const styles = StyleSheet.create({
   actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 6,
+    flexShrink: 0,
   },
   printerStatusButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 10,
+    gap: 5,
+    paddingHorizontal: 9,
     paddingVertical: 5,
     borderRadius: 20,
     maxWidth: 180,
