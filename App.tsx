@@ -32,8 +32,8 @@ import {
 
 const WebView: any = RawWebView;
 
-// URL Layar Kasir POS & Portal Login Resmi di Cloudflare Pages
-const POS_URL = 'https://pak-agan-pos.pages.dev';
+// URL Layar Kasir POS & Portal Login Resmi (Vercel Live Auto-Deploy)
+const POS_URL = 'https://pak-agan-pos.vercel.app';
 
 export default function App() {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -188,6 +188,19 @@ export default function App() {
     }
   };
 
+  // Helper pengiriman data ke printer thermal dengan chunking 40-byte dan delay 25ms
+  // untuk mencegah overflow buffer pada printer Bluetooth portable (seperti RPP02N)
+  const writeThrottled = async (device: BluetoothDevice, data: string) => {
+    const CHUNK_SIZE = 40;
+    for (let i = 0; i < data.length; i += CHUNK_SIZE) {
+      const chunk = data.slice(i, i + CHUNK_SIZE);
+      await device.write(chunk, 'ascii');
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    // Hardware reset ESC @ untuk langsung menghentikan motor printer dan me-reset buffer internal
+    await device.write('\x1B\x40', 'ascii');
+  };
+
   // Test Print Struk 58mm
   const handleTestPrint = async () => {
     let device = connectedPrinterRef.current;
@@ -216,7 +229,7 @@ export default function App() {
       p += 'Solusi Bisnis Cerdas bersama\nivokgrup.com\n';
       p += '\n\n\n'; // Feed 3 baris melewati gerigi sobekan manual (Tanpa perintah cut agar tidak bergulir terus)
 
-      await device.write(p, 'ascii');
+      await writeThrottled(device, p);
       Alert.alert('Sukses', 'Perintah cetak terkirim ke printer!');
     } catch (e: any) {
       Alert.alert('Gagal Cetak', e.message || 'Gagal mengirim data ke printer.');
@@ -268,7 +281,7 @@ export default function App() {
         payload += (data.text || '');
         payload += '\n\n\n'; // Feed 3 baris agar kertas keluar pas di gerigi (Tanpa auto-cut GS V)
 
-        await device.write(payload, 'ascii');
+        await writeThrottled(device, payload);
       } else if (data.type === 'BT_GET_PAIRED_DEVICES') {
         loadPairedDevices();
       }
