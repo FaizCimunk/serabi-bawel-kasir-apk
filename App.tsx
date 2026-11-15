@@ -125,6 +125,30 @@ export default function App() {
     return () => BackHandler.removeEventListener('hardwareBackPress', onBackPress);
   }, [canGoBack]);
 
+  // Hard refresh & bersihkan cache WebView
+  const handleHardReload = () => {
+    setWebViewLoading(true);
+    webViewRef.current?.clearCache(true);
+    webViewRef.current?.injectJavaScript(`
+      if ('caches' in window) {
+        caches.keys().then(function(names) {
+          for (var i = 0; i < names.length; i++) {
+            caches.delete(names[i]);
+          }
+        });
+      }
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+          for (var j = 0; j < regs.length; j++) {
+            regs[j].unregister();
+          }
+        });
+      }
+      window.location.reload(true);
+      true;
+    `);
+  };
+
   // Scan Perangkat Bluetooth yang sudah di-pair di Android
   const loadPairedDevices = async () => {
     setScanning(true);
@@ -365,8 +389,8 @@ export default function App() {
           {/* Tombol Reload Web POS (SELALU TERLIHAT DI MODE TEGAK & MIRING) */}
           <TouchableOpacity
             style={[styles.reloadButton, isLandscapeCompact && { width: 24, height: 24, borderRadius: 12 }]}
-            onPress={() => webViewRef.current?.reload()}
-            title="Muat Ulang Layar POS"
+            onPress={handleHardReload}
+            title="Muat Ulang Layar POS & Bersihkan Cache"
           >
             <RefreshCw size={isLandscapeCompact ? 12 : 14} color="#FFFFFF" />
           </TouchableOpacity>
