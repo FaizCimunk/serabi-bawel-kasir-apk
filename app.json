@@ -2,7 +2,7 @@
   "expo": {
     "name": "Serabi Bawel Kasir POS",
     "slug": "serabi-bawel-kasir",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -10,7 +10,7 @@
     "newArchEnabled": false,
     "android": {
       "package": "com.ivokgrup.serabibawelpos",
-      "versionCode": 5,
+      "versionCode": 6,
       "permissions": [
         "INTERNET",
         "ACCESS_NETWORK_STATE",

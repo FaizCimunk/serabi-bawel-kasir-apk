@@ -13,6 +13,7 @@ import {
   Platform,
   PermissionsAndroid,
   Alert,
+  Linking,
   useWindowDimensions,
 } from 'react-native';
 import { WebView as RawWebView } from 'react-native-webview';
@@ -34,6 +35,8 @@ const WebView: any = RawWebView;
 
 // URL Layar Kasir POS & Portal Login Resmi (Cloudflare Pages Live Production)
 const POS_URL = 'https://pak-agan-pos.pages.dev';
+const APK_VERSION = '1.0.5';
+const APK_VERSION_CODE = 6;
 
 export default function App() {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -308,6 +311,8 @@ export default function App() {
         await writeThrottled(device, payload);
       } else if (data.type === 'BT_GET_PAIRED_DEVICES') {
         loadPairedDevices();
+      } else if (data.type === 'OPEN_EXTERNAL_URL' && typeof data.url === 'string' && /^https?:\/\//i.test(data.url)) {
+        Linking.openURL(data.url).catch(() => {});
       }
     } catch (err) {
       console.warn('Bridge Message Error:', err);
@@ -408,6 +413,13 @@ export default function App() {
           startInLoadingState={true}
           scalesPageToFit={true}
           allowsBackForwardNavigationGestures={true}
+          applicationNameForUserAgent={`SerabiBawelAPK/${APK_VERSION}`}
+          injectedJavaScriptBeforeContentLoaded={`window.__SERABI_APK_VERSION__ = '${APK_VERSION}'; window.__SERABI_APK_CODE__ = ${APK_VERSION_CODE}; true;`}
+          onFileDownload={({ nativeEvent }: any) => {
+            if (nativeEvent?.downloadUrl) {
+              Linking.openURL(nativeEvent.downloadUrl).catch(() => {});
+            }
+          }}
           onNavigationStateChange={(navState: any) => setCanGoBack(navState.canGoBack)}
           onLoadEnd={() => setWebViewLoading(false)}
           onMessage={handleWebViewMessage}
