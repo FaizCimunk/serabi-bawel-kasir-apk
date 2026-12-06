@@ -32,8 +32,8 @@ import {
 
 const WebView: any = RawWebView;
 
-// URL Layar Kasir POS & Portal Login Resmi (Vercel Live Auto-Deploy)
-const POS_URL = 'https://pak-agan-pos.vercel.app';
+// URL Layar Kasir POS & Portal Login Resmi (Cloudflare Pages Live Production)
+const POS_URL = 'https://pak-agan-pos.pages.dev';
 
 export default function App() {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
